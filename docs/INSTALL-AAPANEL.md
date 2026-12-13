@@ -57,6 +57,24 @@ Hapus fungsi berikut dari daftar fungsi yang dinonaktifkan:
 - `proc_open` — dibutuhkan Composer
 - `symlink` — dibutuhkan `php artisan storage:link`
 
+Setelah disimpan, cek dari terminal bahwa ketiganya sudah aktif:
+
+```bash
+php -r 'foreach (["putenv","proc_open","symlink"] as $f) echo $f, ": ", function_exists($f) ? "OK" : "MASIH NONAKTIF", PHP_EOL;'
+```
+
+Jika masih tertulis `MASIH NONAKTIF`, kemungkinan terminal memakai **versi PHP lain** atau **file php.ini lain**. Cek dengan:
+
+```bash
+php -v
+```
+
+```bash
+php --ini | grep Loaded
+```
+
+Lalu ubah *Disabled functions* pada versi PHP yang sesuai dengan hasil perintah tersebut.
+
 ### c. Configuration modify / Upload limit
 
 Ubah nilai berikut:
@@ -322,7 +340,7 @@ Folder terpenting untuk dibackup:
 | **Halaman tampil tanpa gaya / CSS** | `public/build` belum ada: jalankan `npm run build`. Jika memakai Cloudflare, pastikan mode SSL **Full (strict)**. |
 | **Gambar unggahan tidak muncul** | Link storage belum dibuat: jalankan `php artisan storage:link`. Jika gagal, pastikan `symlink` sudah dihapus dari *Disabled functions*. |
 | **Panel admin tanpa gaya / ikon** | Jalankan `php artisan filament:assets`. |
-| **`composer install` gagal: `putenv`/`proc_open` disabled** | Hapus fungsi tersebut dari *Disabled functions* PHP 8.3 (langkah 3b). |
+| **`composer install` gagal: `Call to undefined function ...putenv()`** atau `proc_open` | Hapus fungsi tersebut dari *Disabled functions* PHP yang dipakai terminal (cek dengan `php --ini`), lalu jalankan ulang (langkah 3b). |
 | **Error `could not find driver` atau `intl`** | Ekstensi PHP belum terpasang (langkah 3a). Cek dengan `php -m`. |
 | **`open_basedir restriction in effect`** | Matikan *Anti-XSS attack* di **Site directory**. |
 | **Gagal unggah file besar** | Naikkan `upload_max_filesize` dan `post_max_size` (langkah 3c). Jika perlu, tambahkan `client_max_body_size 25m;` di **Config file** situs. |
