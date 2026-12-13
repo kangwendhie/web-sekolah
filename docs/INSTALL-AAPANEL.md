@@ -104,13 +104,35 @@ Pastikan hasilnya **PHP 8.3.x**. Jika versinya berbeda karena ada beberapa versi
 
 ### Composer
 
+Laravel 13 butuh **Composer 2.2 atau lebih baru**. Composer dari paket `apt` Ubuntu, atau yang terpasang otomatis oleh sebagian panel, sering masih 2.0.x dan **tidak bisa dipakai**. Cek dulu apakah sudah ada Composer di server:
+
+```bash
+which -a composer; composer --version
+```
+
+Jika muncul versi di bawah 2.2, atau lokasinya `/usr/bin/composer`, hapus dulu yang lama. Bila berasal dari `apt`:
+
+```bash
+apt remove -y composer
+```
+
+Bila perintah itu menjawab paket tidak terpasang, hapus berkasnya langsung:
+
+```bash
+rm -f /usr/bin/composer
+```
+
+Lalu pasang Composer terbaru:
+
 ```bash
 curl -sS https://getcomposer.org/installer | php
 ```
 
 ```bash
-mv composer.phar /usr/local/bin/composer && composer --version
+mv composer.phar /usr/local/bin/composer && hash -r && composer --version
 ```
+
+Pastikan versi yang tampil **2.2 atau lebih baru** (saat ini 2.8.x). Ke depannya, perbarui dengan `composer self-update`.
 
 ### Node.js
 
@@ -341,6 +363,7 @@ Folder terpenting untuk dibackup:
 | **Gambar unggahan tidak muncul** | Link storage belum dibuat: jalankan `php artisan storage:link`. Jika gagal, pastikan `symlink` sudah dihapus dari *Disabled functions*. |
 | **Panel admin tanpa gaya / ikon** | Jalankan `php artisan filament:assets`. |
 | **`composer install` gagal: `Call to undefined function ...putenv()`** atau `proc_open` | Hapus fungsi tersebut dari *Disabled functions* PHP yang dipakai terminal (cek dengan `php --ini`), lalu jalankan ulang (langkah 3b). |
+| **`composer install` gagal: `Your lock file does not contain a compatible set of packages` dengan `found composer-runtime-api[2.0.0]`**, sering disertai banyak pesan *Deprecated* | Composer di server terlalu lama. **Jangan** jalankan `composer update`. Ganti Composer dengan versi terbaru (bagian *Composer* di langkah 4), lalu ulangi `composer install`. |
 | **Error `could not find driver` atau `intl`** | Ekstensi PHP belum terpasang (langkah 3a). Cek dengan `php -m`. |
 | **`open_basedir restriction in effect`** | Matikan *Anti-XSS attack* di **Site directory**. |
 | **Gagal unggah file besar** | Naikkan `upload_max_filesize` dan `post_max_size` (langkah 3c). Jika perlu, tambahkan `client_max_body_size 25m;` di **Config file** situs. |
