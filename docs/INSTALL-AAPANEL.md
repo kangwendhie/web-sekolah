@@ -296,6 +296,8 @@ Masih di pengaturan situs, buka **URL rewrite** (khusus **Nginx**; di **Apache**
 3. Setelah berhasil, aktifkan **Force HTTPS**.
 
 > **Memakai Cloudflare dengan proxy aktif (awan oranye)?** Atur **SSL/TLS → Full (strict)** di Cloudflare. Jangan pakai mode *Flexible*: lalu lintas Cloudflare ke server Anda tidak terenkripsi, dan bisa menyebabkan *redirect loop*, tampilan tanpa CSS, atau login admin tidak berfungsi. Mode Full (strict) butuh sertifikat di server: pasang Let's Encrypt seperti di atas, atau buat **Origin Certificate** di Cloudflare (**SSL/TLS → Origin Server**) lalu tempel di aaPanel (**SSL → Other certificate**).
+>
+> Aplikasi otomatis membaca **IP asli pengunjung** dari Cloudflare. IP ini dipakai untuk batas percobaan login admin dan form kontak. Jalankan sekali `php artisan cloudflare:ips` agar aplikasi memakai daftar IP Cloudflare terbaru dari situs resmi Cloudflare.
 
 ## 11. Selesai: login dan atur situs
 

@@ -14,6 +14,7 @@ CMS website sekolah: **Laravel 13 + Filament 5** (panel admin di `/admin`) dan s
 - Konten publik wajib difilter scope `published()`/`active()`.
 - Peran: `admin` (semua) dan `editor` (konten saja; `UserResource` & `ManageSettings` dibatasi `canAccess()`).
 - Jangan memakai layanan pihak ketiga untuk avatar/gambar (privasi); gunakan `avatar_placeholder()`.
+- Proxy: hanya IP Cloudflare yang dipercaya (`App\Support\Cloudflare`, `bootstrap/app.php`; perbarui dengan `php artisan cloudflare:ips`). Jangan `trustProxies(at: '*')`: IP pengunjung bisa dipalsukan dan batas percobaan login/kontak bisa diakali.
 
 ## Perintah
 - `php artisan test` — feature test (SQLite in-memory).

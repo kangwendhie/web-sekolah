@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Cloudflare;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,7 +13,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Di belakang Cloudflare: baca IP asli pengunjung dan skema https, tetapi
+        // hanya dari IP Cloudflare. X-Forwarded-Host sengaja tidak dipercaya.
+        $middleware->trustProxies(
+            at: Cloudflare::ipRanges(),
+            headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO,
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
