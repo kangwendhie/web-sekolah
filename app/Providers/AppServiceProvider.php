@@ -8,6 +8,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -21,6 +22,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Carbon::setLocale(config('app.locale'));
+
+        // Di belakang proxy yang meneruskan permintaan lewat HTTP (mis. Cloudflare
+        // mode Flexible), Laravel akan membuat URL http:// yang diblokir browser
+        // sebagai mixed content. Ikuti skema APP_URL bila memakai https.
+        URL::forceHttps(str_starts_with((string) config('app.url'), 'https://'));
 
         Paginator::defaultView('components.pagination');
 

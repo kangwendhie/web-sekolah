@@ -9,6 +9,7 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\Setting;
 use App\Models\User;
+use App\Providers\AppServiceProvider;
 use Database\Seeders\EssentialSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -103,6 +104,19 @@ class AdminPanelTest extends TestCase
         $this->assertSame('https://www.google.com/maps/embed?pb=abc&x=1', Setting::get('map_embed'));
 
         $this->get('/')->assertSee('SMP Harapan')->assertSee('data-theme="teal"', false);
+    }
+
+    public function test_login_page_uses_https_urls_when_app_url_is_https(): void
+    {
+        // Meniru proxy (mis. Cloudflare mode Flexible) yang meneruskan permintaan lewat HTTP.
+        config(['app.url' => 'https://sekolah.test']);
+        (new AppServiceProvider($this->app))->boot();
+
+        $this->get('http://sekolah.test/admin/login')
+            ->assertOk()
+            ->assertSee('data-update-uri="https://sekolah.test/', false)
+            ->assertSee('x-load-src="https://sekolah.test/', false)
+            ->assertDontSee('"http://sekolah.test/', false);
     }
 
     public function test_upload_limit_allows_20mb_downloads(): void

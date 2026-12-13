@@ -215,6 +215,8 @@ ADMIN_PASSWORD=ganti-dengan-sandi-kuat
 
 Simpan dengan `Ctrl+O`, `Enter`, lalu keluar dengan `Ctrl+X`.
 
+> Tulis `APP_URL` dengan `https://` dan domain yang tepat. Jika diawali `https://`, aplikasi selalu membuat tautan `https`, termasuk saat berada di belakang proxy seperti Cloudflare.
+
 > ⚠️ `APP_DEBUG` **harus `false`** di server publik. Jika `true`, detail error (termasuk sebagian konfigurasi) bisa terlihat oleh pengunjung.
 
 ## 8. Install dependensi dan siapkan aplikasi
@@ -293,7 +295,7 @@ Masih di pengaturan situs, buka **URL rewrite** (khusus **Nginx**; di **Apache**
 2. Centang domain, lalu klik **Apply**.
 3. Setelah berhasil, aktifkan **Force HTTPS**.
 
-> **Memakai Cloudflare dengan proxy aktif (awan oranye)?** Atur **SSL/TLS → Full (strict)** di Cloudflare. Jangan pakai mode *Flexible*, karena bisa menyebabkan *redirect loop* atau tampilan tanpa CSS.
+> **Memakai Cloudflare dengan proxy aktif (awan oranye)?** Atur **SSL/TLS → Full (strict)** di Cloudflare. Jangan pakai mode *Flexible*: lalu lintas Cloudflare ke server Anda tidak terenkripsi, dan bisa menyebabkan *redirect loop*, tampilan tanpa CSS, atau login admin tidak berfungsi. Mode Full (strict) butuh sertifikat di server: pasang Let's Encrypt seperti di atas, atau buat **Origin Certificate** di Cloudflare (**SSL/TLS → Origin Server**) lalu tempel di aaPanel (**SSL → Other certificate**).
 
 ## 11. Selesai: login dan atur situs
 
@@ -364,7 +366,7 @@ Folder terpenting untuk dibackup:
 | **Halaman tampil tanpa gaya / CSS** | `public/build` belum ada: jalankan `npm run build`. Jika memakai Cloudflare, pastikan mode SSL **Full (strict)**. |
 | **Gambar unggahan tidak muncul** | Link storage belum dibuat: jalankan `php artisan storage:link`. Jika gagal, pastikan `symlink` sudah dihapus dari *Disabled functions*. |
 | **Panel admin tanpa gaya / ikon** | Jalankan `php artisan filament:assets`. |
-| **Halaman login admin terbuka, tetapi tombol Masuk tidak bereaksi**, halaman hanya memuat ulang, atau email dan sandi muncul di alamat URL | Skrip Livewire gagal dimuat (404) karena blok `location ~ .*\.(js\|css)?$` di konfigurasi Nginx bawaan aaPanel. Jalankan `php artisan vendor:publish --tag=livewire:assets --force`. Sejak versi ini, `composer install` menjalankannya otomatis. Di Apache, atau jika semua skrip sudah berstatus 200, periksa tab **Console** browser (F12) dan matikan **Rocket Loader** Cloudflare bila dipakai. |
+| **Halaman login admin terbuka, tetapi tombol Masuk tidak bereaksi**, halaman hanya memuat ulang, atau email dan sandi muncul di alamat URL | Skrip di halaman tidak berjalan. Dua penyebab yang sering terjadi: (1) **Cloudflare mode Flexible**: tautan dibuat dengan `http://` lalu diblokir browser (*mixed content*). Pastikan `APP_URL` di `.env` diawali `https://`, jalankan `php artisan optimize`, lalu ubah mode SSL Cloudflare ke **Full (strict)** (langkah 10). (2) **Nginx**: blok `location ~ .*\.(js\|css)?$` bawaan aaPanel membuat skrip Livewire 404. Jalankan `php artisan vendor:publish --tag=livewire:assets --force` (sejak versi ini otomatis lewat `composer install`). Jika belum juga, periksa tab **Console** browser (F12) dan matikan **Rocket Loader** Cloudflare. |
 | **`composer install` gagal: `Call to undefined function ...putenv()`** atau `proc_open` | Hapus fungsi tersebut dari *Disabled functions* PHP yang dipakai terminal (cek dengan `php --ini`), lalu jalankan ulang (langkah 3b). |
 | **`composer install` gagal: `Your lock file does not contain a compatible set of packages` dengan `found composer-runtime-api[2.0.0]`**, sering disertai banyak pesan *Deprecated* | Composer di server terlalu lama. **Jangan** jalankan `composer update`. Ganti Composer dengan versi terbaru (bagian *Composer* di langkah 4), lalu ulangi `composer install`. |
 | **Error `could not find driver` atau `intl`** | Ekstensi PHP belum terpasang (langkah 3a). Cek dengan `php -m`. |
