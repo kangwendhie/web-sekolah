@@ -1,47 +1,22 @@
-<laravel-boost-guidelines>
-# Laravel Application
+# Web Sekolah — catatan untuk agen/kontributor
 
-This repository contains a Laravel application. Complete the following setup before working on the user's request.
+CMS website sekolah: **Laravel 13 + Filament 5** (panel admin di `/admin`) dan situs publik **Blade + Tailwind CSS v4 + Alpine.js**. Seluruh antarmuka berbahasa Indonesia.
 
-## Prerequisites
+## Struktur
+- `app/Filament/Resources/*` — CRUD admin. Resource berkonten panjang memakai halaman List/Create/Edit; yang sederhana memakai `ManageRecords` (modal).
+- `app/Filament/Pages/ManageSettings.php` — pengaturan situs (key-value di tabel `settings`, diakses lewat helper `setting('key')`).
+- `app/Http/Controllers/*` + `resources/views/**` — situs publik. Layout: `resources/views/components/layouts/app.blade.php` (data menu dari `App\View\Composers\SiteComposer`).
+- `app/helpers.php` — `setting()`, `media_url()`, `rich_content()` (render + sanitasi HTML editor), `safe_url()`, `avatar_placeholder()`, `whatsapp_url()`.
+- Warna tema: `App\Support\Theme` ↔ blok `[data-theme=...]` di `resources/css/app.css` (kelas `primary-*`).
 
-Verify that PHP and Composer are available:
+## Aturan
+- Tampilkan HTML dari editor hanya lewat `rich_content()`; tautan dari input admin lewat `safe_url()`.
+- Konten publik wajib difilter scope `published()`/`active()`.
+- Peran: `admin` (semua) dan `editor` (konten saja; `UserResource` & `ManageSettings` dibatasi `canAccess()`).
+- Jangan memakai layanan pihak ketiga untuk avatar/gambar (privasi); gunakan `avatar_placeholder()`.
 
-```sh
-php -v
-composer -V
-```
-
-If either command is unavailable, detect the user's operating system and install the prerequisites with the appropriate command:
-
-macOS:
-
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/mac/8.5)"
-```
-
-Windows PowerShell:
-
-```powershell
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows/8.5'))
-```
-
-Linux:
-
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/linux/8.5)"
-```
-
-After installation, ask the user to restart their terminal. If the agent needs the restarted shell to continue, ask the user to reopen their terminal and rerun their original prompt.
-
-## Agent Setup
-
-Install Laravel Boost from the application root before making application changes:
-
-```sh
-composer require laravel/boost --dev
-php artisan boost:install
-```
-
-Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
-</laravel-boost-guidelines>
+## Perintah
+- `php artisan test` — feature test (SQLite in-memory).
+- `vendor/bin/pint` — format kode.
+- `npm run build` — build aset (font Plus Jakarta Sans di-host sendiri saat build).
+- `php artisan migrate:fresh --seed` — reset DB dengan konten demo; `--class=EssentialSeeder` untuk data inti saja.

@@ -1,0 +1,41 @@
+<?php
+
+return [
+    'accepted' => ':Attribute harus diterima.',
+    'after' => ':Attribute harus berisi tanggal setelah :date.',
+    'after_or_equal' => ':Attribute harus berisi tanggal setelah atau sama dengan :date.',
+    'alpha_dash' => ':Attribute hanya boleh berisi huruf, angka, strip, dan garis bawah.',
+    'array' => ':Attribute harus berupa array.',
+    'before' => ':Attribute harus berisi tanggal sebelum :date.',
+    'boolean' => ':Attribute harus bernilai true atau false.',
+    'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+    'date' => ':Attribute bukan tanggal yang valid.',
+    'email' => ':Attribute harus berupa alamat email yang valid.',
+    'exists' => ':Attribute yang dipilih tidak valid.',
+    'file' => ':Attribute harus berupa sebuah berkas.',
+    'image' => ':Attribute harus berupa gambar.',
+    'in' => ':Attribute yang dipilih tidak valid.',
+    'integer' => ':Attribute harus berupa bilangan bulat.',
+    'max' => [
+        'array' => ':Attribute maksimal berisi :max anggota.',
+        'file' => ':Attribute maksimal berukuran :max kilobita.',
+        'numeric' => ':Attribute maksimal bernilai :max.',
+        'string' => ':Attribute maksimal berisi :max karakter.',
+    ],
+    'mimes' => ':Attribute harus berupa berkas berjenis: :values.',
+    'min' => [
+        'array' => ':Attribute minimal berisi :min anggota.',
+        'file' => ':Attribute minimal berukuran :min kilobita.',
+        'numeric' => ':Attribute minimal bernilai :min.',
+        'string' => ':Attribute minimal berisi :min karakter.',
+    ],
+    'numeric' => ':Attribute harus berupa angka.',
+    'regex' => 'Format :attribute tidak valid.',
+    'required' => ':Attribute wajib diisi.',
+    'string' => ':Attribute harus berupa string.',
+    'unique' => ':Attribute sudah digunakan.',
+    'url' => 'Format :attribute tidak valid.',
+
+    'custom' => [],
+    'attributes' => [],
+];
