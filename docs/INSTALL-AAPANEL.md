@@ -36,6 +36,8 @@ Pilih **Fast** (lebih cepat) atau **Compiled**, lalu tunggu hingga selesai. Pros
 
 > Jika paket tidak muncul otomatis, pasang satu per satu melalui **App Store**.
 
+> **Memakai Apache (LAMP)?** Aplikasi ini juga berjalan di Apache. Perbedaannya hanya di langkah 9: URL rewrite tidak perlu diatur, karena aturannya sudah ada di `public/.htaccess`.
+
 ## 3. Atur PHP 8.3
 
 Buka **App Store → PHP-8.3 → Setting**, lalu lakukan tiga hal berikut.
@@ -273,7 +275,7 @@ Buka **Website → (klik nama situs) → Site directory**:
    > Langkah ini **wajib**. Tanpanya, file rahasia seperti `.env` bisa diakses dari internet.
 2. **Anti-XSS attack (open_basedir)**: boleh tetap aktif. Matikan hanya jika muncul error `open_basedir restriction in effect`.
 
-Masih di pengaturan situs, buka **URL rewrite**:
+Masih di pengaturan situs, buka **URL rewrite** (khusus **Nginx**; di **Apache** lewati bagian ini, karena aturannya sudah ada di `public/.htaccess`, dan jangan hapus berkas itu):
 
 1. Pilih template **`laravel5`**. Isinya seperti ini:
 
@@ -362,7 +364,7 @@ Folder terpenting untuk dibackup:
 | **Halaman tampil tanpa gaya / CSS** | `public/build` belum ada: jalankan `npm run build`. Jika memakai Cloudflare, pastikan mode SSL **Full (strict)**. |
 | **Gambar unggahan tidak muncul** | Link storage belum dibuat: jalankan `php artisan storage:link`. Jika gagal, pastikan `symlink` sudah dihapus dari *Disabled functions*. |
 | **Panel admin tanpa gaya / ikon** | Jalankan `php artisan filament:assets`. |
-| **Halaman login admin terbuka, tetapi tombol Masuk tidak bereaksi**, halaman hanya memuat ulang, atau email dan sandi muncul di alamat URL | Skrip Livewire gagal dimuat (404) karena blok `location ~ .*\.(js\|css)?$` di konfigurasi Nginx bawaan aaPanel. Jalankan `php artisan vendor:publish --tag=livewire:assets --force`. Sejak versi ini, `composer install` menjalankannya otomatis. |
+| **Halaman login admin terbuka, tetapi tombol Masuk tidak bereaksi**, halaman hanya memuat ulang, atau email dan sandi muncul di alamat URL | Skrip Livewire gagal dimuat (404) karena blok `location ~ .*\.(js\|css)?$` di konfigurasi Nginx bawaan aaPanel. Jalankan `php artisan vendor:publish --tag=livewire:assets --force`. Sejak versi ini, `composer install` menjalankannya otomatis. Di Apache, atau jika semua skrip sudah berstatus 200, periksa tab **Console** browser (F12) dan matikan **Rocket Loader** Cloudflare bila dipakai. |
 | **`composer install` gagal: `Call to undefined function ...putenv()`** atau `proc_open` | Hapus fungsi tersebut dari *Disabled functions* PHP yang dipakai terminal (cek dengan `php --ini`), lalu jalankan ulang (langkah 3b). |
 | **`composer install` gagal: `Your lock file does not contain a compatible set of packages` dengan `found composer-runtime-api[2.0.0]`**, sering disertai banyak pesan *Deprecated* | Composer di server terlalu lama. **Jangan** jalankan `composer update`. Ganti Composer dengan versi terbaru (bagian *Composer* di langkah 4), lalu ulangi `composer install`. |
 | **Error `could not find driver` atau `intl`** | Ekstensi PHP belum terpasang (langkah 3a). Cek dengan `php -m`. |
