@@ -29,7 +29,9 @@ class EssentialSeeder extends Seeder
             'email_verified_at' => now(),
         ]);
 
-        $this->command?->warn("Akun admin: {$email} / {$password} — segera ganti kata sandi setelah login!");
+        $this->command?->warn(env('ADMIN_PASSWORD')
+            ? "Akun admin: {$email} (sandi dari ADMIN_PASSWORD di .env)."
+            : "Akun admin: {$email} / {$password} — segera ganti kata sandi setelah login!");
 
         $defaults = [
             'school_name' => 'SMA Tunas Bangsa',

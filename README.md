@@ -64,7 +64,7 @@ Setelah itu buka:
 `php artisan migrate --seed` mengisi konten demo (berita, guru, galeri, dan lain-lain) agar tampilan langsung terlihat. Untuk instalasi bersih yang hanya berisi akun admin, pengaturan awal, halaman profil standar, dan kategori, jalankan:
 
 ```bash
-php artisan migrate --seeder=EssentialSeeder
+php artisan migrate --seed --seeder=EssentialSeeder
 ```
 
 ## Memakai MySQL
@@ -84,6 +84,10 @@ Lalu jalankan `php artisan migrate --seed`.
 
 ## Deploy ke hosting
 
+> 📘 **Memakai VPS dengan aaPanel?** Ikuti panduan lengkap langkah demi langkah di [docs/INSTALL-AAPANEL.md](docs/INSTALL-AAPANEL.md).
+
+Langkah umum untuk hosting lain:
+
 1. Jalankan `npm run build` di komputer Anda. Folder `public/build` lalu diunggah bersama kode (folder ini tidak ikut di git).
 2. Di server, jalankan `composer install --no-dev --optimize-autoloader`.
 3. Atur `.env`:
@@ -94,7 +98,7 @@ Lalu jalankan `php artisan migrate --seed`.
 4. Jalankan perintah berikut:
 
    ```bash
-   php artisan migrate --force --seeder=EssentialSeeder
+   php artisan migrate --force --seed --seeder=EssentialSeeder
    php artisan storage:link
    php artisan optimize
    ```

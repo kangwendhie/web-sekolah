@@ -104,4 +104,9 @@ class AdminPanelTest extends TestCase
 
         $this->get('/')->assertSee('SMP Harapan')->assertSee('data-theme="teal"', false);
     }
+
+    public function test_upload_limit_allows_20mb_downloads(): void
+    {
+        $this->assertContains('max:20480', config('livewire.temporary_file_upload.rules'));
+    }
 }

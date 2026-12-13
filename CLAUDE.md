@@ -19,4 +19,4 @@ CMS website sekolah: **Laravel 13 + Filament 5** (panel admin di `/admin`) dan s
 - `php artisan test` — feature test (SQLite in-memory).
 - `vendor/bin/pint` — format kode.
 - `npm run build` — build aset (font Plus Jakarta Sans di-host sendiri saat build).
-- `php artisan migrate:fresh --seed` — reset DB dengan konten demo; `--class=EssentialSeeder` untuk data inti saja.
+- `php artisan migrate:fresh --seed` — reset DB dengan konten demo; tambahkan `--seeder=EssentialSeeder` untuk data inti saja (`--seeder` tanpa `--seed` tidak menjalankan seeder).

@@ -1,0 +1,330 @@
+# Panduan Instalasi di aaPanel
+
+Panduan ini menjelaskan cara memasang **Web Sekolah** di VPS yang memakai [aaPanel](https://www.aapanel.com), dari server kosong sampai situs berjalan dengan HTTPS.
+
+> Nama menu di aaPanel bisa sedikit berbeda antarversi. Jika ada menu yang tidak ditemukan, cari padanan namanya yang paling mirip.
+
+Di seluruh panduan ini, contoh domain yang dipakai adalah **`sekolah.sch.id`**. Ganti dengan domain Anda.
+
+---
+
+## 0. Persiapan
+
+- **VPS**: Ubuntu 22.04/24.04 atau Debian 12, RAM minimal 1 GB. Disarankan 2 GB agar `npm run build` lancar.
+- **Domain**: buat *A record* yang mengarah ke IP VPS, untuk `sekolah.sch.id` dan, jika perlu, `www.sekolah.sch.id`.
+- **Akses SSH** sebagai `root`.
+
+## 1. Pasang aaPanel
+
+1. Masuk ke server lewat SSH.
+2. Jalankan perintah instalasi dari halaman resmi <https://www.aapanel.com/new/download.html>.
+3. Setelah selesai, terminal menampilkan **alamat panel, username, dan password**. Simpan baik-baik.
+4. Buka alamat panel tersebut di browser, lalu login.
+
+## 2. Pasang LNMP (Nginx, MySQL, PHP)
+
+Saat pertama login, aaPanel menawarkan paket instalasi. Pilih **LNMP** dengan komponen berikut:
+
+| Komponen | Versi |
+|---|---|
+| Nginx | versi stabil terbaru |
+| MySQL | 8.0 (atau MariaDB 10.11) |
+| **PHP** | **8.3** (wajib 8.3 atau lebih baru) |
+| phpMyAdmin | opsional |
+
+Pilih **Fast** (lebih cepat) atau **Compiled**, lalu tunggu hingga selesai. Prosesnya bisa memakan waktu 10–30 menit.
+
+> Jika paket tidak muncul otomatis, pasang satu per satu melalui **App Store**.
+
+## 3. Atur PHP 8.3
+
+Buka **App Store → PHP-8.3 → Setting**, lalu lakukan tiga hal berikut.
+
+### a. Install extensions
+
+Pasang ekstensi berikut:
+- `fileinfo`
+- `intl`
+- `opcache`
+- `redis` (opsional)
+
+> `fileinfo` dan `intl` **wajib**. Tanpa keduanya, unggah gambar dan panel admin Filament tidak akan berjalan.
+
+### b. Disabled functions
+
+Hapus fungsi berikut dari daftar fungsi yang dinonaktifkan:
+- `putenv` — dibutuhkan Composer dan Laravel
+- `proc_open` — dibutuhkan Composer
+- `symlink` — dibutuhkan `php artisan storage:link`
+
+### c. Configuration modify / Upload limit
+
+Ubah nilai berikut:
+
+| Opsi | Nilai |
+|---|---|
+| `upload_max_filesize` | `25M` |
+| `post_max_size` | `25M` |
+| `memory_limit` | `256M` |
+| `max_execution_time` | `120` |
+
+Klik **Save**. PHP akan di-restart otomatis.
+
+> Panel admin mengizinkan unggahan file hingga 20 MB, jadi batas PHP harus sedikit di atas itu.
+
+## 4. Pasang Composer dan Node.js
+
+Buka **Terminal** di aaPanel (atau lewat SSH).
+
+### Cek versi PHP CLI
+
+```bash
+php -v
+```
+
+Pastikan hasilnya **PHP 8.3.x**. Jika versinya berbeda karena ada beberapa versi PHP terpasang, pilih versi CLI di **Website → PHP CLI version**, atau pakai path lengkap `/www/server/php/83/bin/php` di semua perintah berikutnya.
+
+### Composer
+
+```bash
+curl -sS https://getcomposer.org/installer | php
+```
+
+```bash
+mv composer.phar /usr/local/bin/composer && composer --version
+```
+
+### Node.js
+
+Node.js dipakai untuk build tampilan. Pasang **Node.js 20 LTS atau lebih baru** lewat **App Store → Node.js version manager**, atau pakai NodeSource:
+
+```bash
+curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && apt-get install -y nodejs
+```
+
+```bash
+node -v && npm -v
+```
+
+> **Tanpa Node.js di server:** jalankan `npm ci && npm run build` di komputer Anda, lalu unggah folder `public/build` ke server lewat **Files**. Lewati langkah `npm` di bawah.
+
+## 5. Buat Website dan Database
+
+Buka **Website → Add site**, lalu isi:
+
+| Kolom | Isi |
+|---|---|
+| Domain | `sekolah.sch.id` (tambah `www.sekolah.sch.id` di baris berikutnya) |
+| Database | **MySQL**. Catat *nama database, username, dan password* yang dibuat. |
+| PHP version | **PHP-8.3** |
+
+Klik **Submit**. aaPanel membuat folder `/www/wwwroot/sekolah.sch.id`.
+
+## 6. Unggah kode
+
+aaPanel mengisi folder situs dengan file bawaan. File ini perlu dihapus dulu agar folder bisa diisi kode:
+
+```bash
+cd /www/wwwroot/sekolah.sch.id
+```
+
+```bash
+chattr -i .user.ini; rm -f .user.ini index.html 404.html .htaccess
+```
+
+Ambil kode dari GitHub:
+
+```bash
+git clone https://github.com/kangwendhie/web-sekolah.git .
+```
+
+> - **Repo privat?** Gunakan *Personal Access Token* GitHub sebagai password saat diminta, atau pasang *deploy key*.
+> - **Tanpa git?** Unduh ZIP dari GitHub, unggah lewat **Files**, lalu ekstrak di folder ini.
+
+## 7. Atur file `.env`
+
+```bash
+cp .env.example .env
+```
+
+```bash
+nano .env
+```
+
+Ubah baris-baris berikut. Data database diambil dari langkah 5:
+
+```dotenv
+APP_NAME="SMA Contoh"
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://sekolah.sch.id
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=nama_database
+DB_USERNAME=user_database
+DB_PASSWORD=password_database
+
+# Akun admin pertama (dibuat oleh seeder)
+ADMIN_EMAIL=admin@sekolah.sch.id
+ADMIN_PASSWORD=ganti-dengan-sandi-kuat
+```
+
+Simpan dengan `Ctrl+O`, `Enter`, lalu keluar dengan `Ctrl+X`.
+
+> ⚠️ `APP_DEBUG` **harus `false`** di server publik. Jika `true`, detail error (termasuk sebagian konfigurasi) bisa terlihat oleh pengunjung.
+
+## 8. Install dependensi dan siapkan aplikasi
+
+Jalankan perintah berikut satu per satu dari folder situs.
+
+Pasang dependensi PHP dan buat kunci aplikasi:
+
+```bash
+composer install --no-dev --optimize-autoloader
+```
+
+```bash
+php artisan key:generate --force
+```
+
+Build tampilan (lewati jika `public/build` sudah diunggah dari komputer Anda):
+
+```bash
+npm ci && npm run build
+```
+
+Buat tabel dan data awal. Ini membuat akun admin, pengaturan awal, halaman profil standar, dan kategori berita:
+
+```bash
+php artisan migrate --force --seed --seeder=EssentialSeeder
+```
+
+> Ingin mencoba dengan **konten demo** (berita, guru, galeri contoh)? Pakai `php artisan migrate --force --seed` sebagai gantinya. Konten demo bisa dihapus dari panel admin kapan saja.
+
+Hubungkan folder unggahan agar gambar bisa tampil:
+
+```bash
+php artisan storage:link
+```
+
+Optimasi untuk produksi:
+
+```bash
+php artisan optimize && php artisan filament:optimize
+```
+
+Terakhir, atur kepemilikan file ke user web server (`www`) dan beri izin tulis:
+
+```bash
+chown -R www:www /www/wwwroot/sekolah.sch.id
+```
+
+```bash
+chmod -R 775 storage bootstrap/cache
+```
+
+## 9. Atur folder publik dan URL rewrite
+
+Buka **Website → (klik nama situs) → Site directory**:
+
+1. **Running directory**: pilih **`/public`**, lalu klik **Save**.
+   > Langkah ini **wajib**. Tanpanya, file rahasia seperti `.env` bisa diakses dari internet.
+2. **Anti-XSS attack (open_basedir)**: boleh tetap aktif. Matikan hanya jika muncul error `open_basedir restriction in effect`.
+
+Masih di pengaturan situs, buka **URL rewrite**:
+
+1. Pilih template **`laravel5`**. Isinya seperti ini:
+
+   ```nginx
+   location / {
+       try_files $uri $uri/ /index.php$is_args$query_string;
+   }
+   ```
+
+2. Klik **Save**.
+
+## 10. Pasang SSL (HTTPS)
+
+1. Di pengaturan situs, buka **SSL → Let's Encrypt**.
+2. Centang domain, lalu klik **Apply**.
+3. Setelah berhasil, aktifkan **Force HTTPS**.
+
+> **Memakai Cloudflare dengan proxy aktif (awan oranye)?** Atur **SSL/TLS → Full (strict)** di Cloudflare. Jangan pakai mode *Flexible*, karena bisa menyebabkan *redirect loop* atau tampilan tanpa CSS.
+
+## 11. Selesai: login dan atur situs
+
+1. Buka `https://sekolah.sch.id` untuk melihat situs.
+2. Buka `https://sekolah.sch.id/admin`, lalu login dengan `ADMIN_EMAIL` dan `ADMIN_PASSWORD` dari `.env`.
+3. Di **Sistem → Pengaturan Situs**, isi nama sekolah, logo, alamat, kontak, kepala sekolah, warna tema, dan lain-lain.
+4. Setelah login berhasil, **hapus** baris `ADMIN_PASSWORD` dari `.env`. Sandi tetap bisa diganti lewat menu profil di panel admin.
+
+> **Tidak perlu cron atau queue worker.** Aplikasi ini belum memakai jadwal maupun antrean.
+
+---
+
+## Memperbarui aplikasi
+
+Setiap kali ada versi baru di GitHub, jalankan perintah berikut dari folder situs:
+
+```bash
+cd /www/wwwroot/sekolah.sch.id
+```
+
+```bash
+php artisan down
+```
+
+```bash
+git pull
+```
+
+```bash
+composer install --no-dev --optimize-autoloader
+```
+
+```bash
+npm ci && npm run build
+```
+
+```bash
+php artisan migrate --force
+```
+
+```bash
+php artisan optimize && php artisan filament:optimize
+```
+
+```bash
+chown -R www:www . && php artisan up
+```
+
+## Backup otomatis
+
+Buka **Cron → Add Cron**, lalu buat dua tugas:
+
+| Jenis tugas | Target | Jadwal |
+|---|---|---|
+| **Backup Site** | situs `sekolah.sch.id` | harian, misalnya 02.00 |
+| **Backup Database** | database situs | harian, misalnya 02.30 |
+
+Folder terpenting untuk dibackup:
+- `storage/app/public` — semua file yang diunggah dari panel admin
+- file `.env`
+
+## Mengatasi masalah
+
+| Gejala | Penyebab dan solusi |
+|---|---|
+| **500 Server Error** | Lihat `storage/logs/laravel.log`. Paling sering karena izin folder: jalankan ulang `chown -R www:www .` dan `chmod -R 775 storage bootstrap/cache`. |
+| **404 di semua halaman kecuali beranda** | URL rewrite belum diatur ke `laravel5` (langkah 9). |
+| **Halaman tampil tanpa gaya / CSS** | `public/build` belum ada: jalankan `npm run build`. Jika memakai Cloudflare, pastikan mode SSL **Full (strict)**. |
+| **Gambar unggahan tidak muncul** | Link storage belum dibuat: jalankan `php artisan storage:link`. Jika gagal, pastikan `symlink` sudah dihapus dari *Disabled functions*. |
+| **Panel admin tanpa gaya / ikon** | Jalankan `php artisan filament:assets`. |
+| **`composer install` gagal: `putenv`/`proc_open` disabled** | Hapus fungsi tersebut dari *Disabled functions* PHP 8.3 (langkah 3b). |
+| **Error `could not find driver` atau `intl`** | Ekstensi PHP belum terpasang (langkah 3a). Cek dengan `php -m`. |
+| **`open_basedir restriction in effect`** | Matikan *Anti-XSS attack* di **Site directory**. |
+| **Gagal unggah file besar** | Naikkan `upload_max_filesize` dan `post_max_size` (langkah 3c). Jika perlu, tambahkan `client_max_body_size 25m;` di **Config file** situs. |
+| **Perubahan `.env` tidak berpengaruh** | Konfigurasi ter-cache: jalankan `php artisan optimize`. |
+| **Lupa sandi admin** | Jalankan `php artisan tinker`, lalu `App\Models\User::where('email','admin@...')->first()->update(['password' => 'sandi-baru']);` |
