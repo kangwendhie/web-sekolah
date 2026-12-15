@@ -41,11 +41,19 @@
     </div>
 </div>
 
-<header x-data="{ mobile: false, search: false, scrolled: false }"
-        x-init="scrolled = window.scrollY > 10"
-        @scroll.window="scrolled = window.scrollY > 10"
-        @keydown.escape.window="mobile = false; search = false"
-        :class="scrolled ? 'shadow-lg shadow-slate-900/5 bg-white/90' : 'bg-white'"
+{{--
+    Panel pencarian & menu mobile sengaja diletakkan di LUAR <header>: header memakai
+    backdrop-blur, dan elemen dengan backdrop-filter menjadi bingkai bagi turunan
+    `position: fixed`, sehingga panel layar penuh akan terpotong setinggi header.
+    Pembungkus `display: contents` tidak membentuk kotak, jadi header tetap bisa `sticky`.
+--}}
+<div x-data="{ mobile: false, search: false, scrolled: false }"
+     x-init="scrolled = window.scrollY > 10"
+     x-effect="document.documentElement.style.overflow = (mobile || search) ? 'hidden' : ''"
+     @scroll.window="scrolled = window.scrollY > 10"
+     @keydown.escape.window="mobile = false; search = false"
+     style="display: contents">
+<header :class="scrolled ? 'shadow-lg shadow-slate-900/5 bg-white/90' : 'bg-white'"
         class="sticky top-0 z-50 border-b border-slate-200/70 backdrop-blur-xl transition">
     <div class="container-page flex h-[72px] items-center justify-between gap-6">
         <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-3">
@@ -113,6 +121,7 @@
             </button>
         </div>
     </div>
+</header>
 
     {{-- Pencarian --}}
     <div x-cloak x-show="search" x-transition.opacity class="fixed inset-0 z-[60] bg-slate-950/50 backdrop-blur-sm" @click.self="search = false">
@@ -163,4 +172,4 @@
             @endif
         </nav>
     </div>
-</header>
+</div>

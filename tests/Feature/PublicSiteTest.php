@@ -152,6 +152,18 @@ class PublicSiteTest extends TestCase
         $this->assertSame($count + 1, $download->fresh()->download_count);
     }
 
+    public function test_fullscreen_overlays_are_outside_blurred_header(): void
+    {
+        // backdrop-blur pada <header> mengurung turunan `position: fixed` setinggi header,
+        // sehingga menu mobile & pencarian terpotong di smartphone.
+        $html = $this->get('/')->assertOk()->getContent();
+        $headerEnd = strpos($html, '</header>');
+
+        $this->assertNotFalse($headerEnd);
+        $this->assertGreaterThan($headerEnd, strpos($html, 'aria-label="Menu mobile"'));
+        $this->assertGreaterThan($headerEnd, strpos($html, 'name="q" placeholder="Cari berita'));
+    }
+
     public function test_search_finds_posts(): void
     {
         $post = Post::query()->published()->first();
