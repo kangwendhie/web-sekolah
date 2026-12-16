@@ -75,6 +75,7 @@
     <div class="relative border-t border-white/10">
         <div class="container-page flex flex-col items-center justify-between gap-3 py-6 text-xs sm:flex-row">
             <p>&copy; {{ date('Y') }} {{ $schoolName }}. Hak cipta dilindungi.</p>
+            <p>Dikembangkan oleh <span class="font-semibold text-white">kangwendhie</span></p>
             <div class="flex items-center gap-5">
                 <a href="{{ route('sitemap') }}" class="hover:text-white">Peta Situs</a>
                 <a href="{{ url('/admin') }}" class="hover:text-white">Masuk Admin</a>

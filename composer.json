@@ -4,7 +4,13 @@
     "type": "project",
     "description": "CMS website sekolah modern berbasis Laravel & Filament.",
     "keywords": ["laravel", "filament", "cms", "sekolah"],
-    "license": "MIT",
+    "license": "proprietary",
+    "authors": [
+        {
+            "name": "kangwendhie",
+            "role": "Pemilik & Pengembang"
+        }
+    ],
     "require": {
         "php": "^8.3",
         "blade-ui-kit/blade-heroicons": "^2.7",

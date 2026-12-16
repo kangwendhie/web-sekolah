@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Web Sekolah — CMS website sekolah.
+ *
+ * Hak Cipta © 2026 kangwendhie. Seluruh hak dilindungi.
+ * Dilarang menyalin, mengubah, atau mendistribusikan tanpa izin tertulis.
+ *
+ * @author kangwendhie
+ */
+
 namespace App\Providers;
 
 use App\View\Composers\SiteComposer;

@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Web Sekolah — CMS website sekolah.
+ *
+ * Hak Cipta © 2026 kangwendhie. Seluruh hak dilindungi.
+ * Dilarang menyalin, mengubah, atau mendistribusikan tanpa izin tertulis.
+ *
+ * @author kangwendhie
+ */
+
 namespace App\Providers\Filament;
 
 use App\Filament\AvatarProviders\LocalAvatarProvider;
@@ -14,12 +23,14 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Icons\Heroicon;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -50,6 +61,14 @@ class AdminPanelProvider extends PanelProvider
                     ->icon(Heroicon::OutlinedGlobeAlt)
                     ->sort(-1),
             ])
+            ->renderHook(
+                PanelsRenderHook::FOOTER,
+                fn (): HtmlString => new HtmlString(
+                    '<div style="text-align:center;font-size:.75rem;color:#64748b;padding:.5rem 0">'
+                    .'Hak Cipta &copy; '.date('Y').' &middot; Dikembangkan oleh '
+                    .'<span style="font-weight:600">kangwendhie</span></div>'
+                ),
+            )
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([

@@ -133,6 +133,12 @@ Struktur utama kode:
 - `resources/css/app.css` — tema Tailwind dan palet warna
 - `app/helpers.php` — helper `setting()`, `media_url()`, `rich_content()`, dan lainnya
 
-## Lisensi
+## Hak Cipta & Lisensi
 
-MIT
+Hak Cipta © 2026 **kangwendhie**. Seluruh hak dilindungi.
+
+Aplikasi ini berlisensi **proprietary** — bukan perangkat lunak bebas. Dilarang
+menyalin, mengubah, mendistribusikan, atau menggunakannya tanpa izin tertulis
+dari pemilik. Lihat berkas [`LICENSE`](LICENSE) untuk ketentuan lengkap.
+
+Dikembangkan oleh kangwendhie.
