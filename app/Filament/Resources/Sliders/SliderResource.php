@@ -38,8 +38,10 @@ class SliderResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(2)->components([
-            TextInput::make('title')->label('Judul')->required()->maxLength(255)->columnSpanFull(),
-            Textarea::make('subtitle')->label('Subjudul')->rows(2)->maxLength(255)->columnSpanFull(),
+            TextInput::make('title')->label('Judul')->maxLength(255)->columnSpanFull()
+                ->helperText('Opsional. Kosongkan bila ingin menampilkan foto saja tanpa teks.'),
+            Textarea::make('subtitle')->label('Subjudul')->rows(2)->maxLength(255)->columnSpanFull()
+                ->helperText('Opsional. Tampil di bawah judul.'),
             Fields::image('image', 'sliders')
                 ->required()
                 ->imageEditorAspectRatioOptions(['16:9', '21:9'])
@@ -59,7 +61,7 @@ class SliderResource extends Resource
             ->reorderable('sort_order')
             ->columns([
                 ImageColumn::make('image')->label('')->disk('public')->imageHeight(56)->imageWidth(100)->rounded(),
-                TextColumn::make('title')->label('Judul')->searchable()->description(fn (Slider $r) => $r->subtitle)->wrap(),
+                TextColumn::make('title')->label('Judul')->searchable()->placeholder('(tanpa judul)')->description(fn (Slider $r) => $r->subtitle)->wrap(),
                 ToggleColumn::make('is_active')->label('Aktif'),
             ])
             ->recordActions([EditAction::make(), DeleteAction::make()]);

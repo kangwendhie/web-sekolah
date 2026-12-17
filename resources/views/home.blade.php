@@ -14,14 +14,19 @@
                 <div x-show="active === {{ $i }}" @if ($i > 0) x-cloak @endif
                      x-transition:enter="transition duration-1000" x-transition:enter-start="opacity-0" x-transition:leave="transition duration-1000" x-transition:leave-end="opacity-0"
                      class="absolute inset-0" role="group" aria-label="Slide {{ $i + 1 }} dari {{ $sliders->count() }}">
-                    <img src="{{ media_url($slide->image) }}" alt="" class="absolute inset-0 size-full scale-105 object-cover" @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif>
-                    <div class="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/55 to-slate-950/10"></div>
+                    @php $hasText = $slide->title || $slide->subtitle || $slide->button_text; @endphp
+                    <img src="{{ media_url($slide->image) }}" alt="{{ $slide->title }}" class="absolute inset-0 size-full scale-105 object-cover" @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif>
+                    @if ($hasText)
+                        <div class="absolute inset-0 bg-gradient-to-r from-slate-950/80 via-slate-950/45 to-transparent"></div>
+                    @endif
                     <div class="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-slate-950/70 to-transparent"></div>
                     <div class="container-page relative flex h-full items-center">
-                        <div class="max-w-2xl pb-16">
-                            <h2 class="text-4xl font-extrabold text-white sm:text-6xl sm:leading-[1.05]">{{ $slide->title }}</h2>
+                        <div class="max-w-xl pb-16">
+                            @if ($slide->title)
+                                <h2 class="text-3xl font-bold text-white drop-shadow-md sm:text-5xl sm:leading-[1.1]">{{ $slide->title }}</h2>
+                            @endif
                             @if ($slide->subtitle)
-                                <p class="mt-5 text-lg text-white/85 sm:text-xl">{{ $slide->subtitle }}</p>
+                                <p class="text-lg text-white/90 drop-shadow sm:text-xl @if ($slide->title) mt-5 @endif">{{ $slide->subtitle }}</p>
                             @endif
                             @if ($slide->button_text)
                                 <div class="mt-8 flex flex-wrap gap-3">

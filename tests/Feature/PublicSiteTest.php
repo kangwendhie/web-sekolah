@@ -8,6 +8,7 @@ use App\Models\Message;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Setting;
+use App\Models\Slider;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -150,6 +151,21 @@ class PublicSiteTest extends TestCase
         $this->get(route('downloads.file', $download))->assertOk()->assertDownload($download->file_name);
 
         $this->assertSame($count + 1, $download->fresh()->download_count);
+    }
+
+    public function test_home_renders_slider_without_title(): void
+    {
+        Slider::query()->create([
+            'image' => 'sliders/tanpa-judul.jpg',
+            'title' => null,
+            'is_active' => true,
+        ]);
+
+        $html = $this->get('/')->assertOk()->getContent();
+
+        // Tidak boleh ada heading slider yang kosong saat judul tidak diisi.
+        $this->assertStringContainsString('sliders/tanpa-judul.jpg', $html);
+        $this->assertDoesNotMatchRegularExpression('/<h2[^>]*>\s*<\/h2>/', $html);
     }
 
     public function test_fullscreen_overlays_are_outside_blurred_header(): void
