@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureSiteIsAvailable;
 use App\Support\Cloudflare;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -19,6 +20,12 @@ return Application::configure(basePath: dirname(__DIR__))
             at: Cloudflare::ipRanges(),
             headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO,
         );
+
+        // Mode pemeliharaan situs publik (diatur dari panel admin).
+        $middleware->web(append: [EnsureSiteIsAvailable::class]);
+
+        // Tamu pada rute ber-middleware `auth` diarahkan ke login panel admin.
+        $middleware->redirectGuestsTo(fn () => route('filament.admin.auth.login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -79,6 +79,7 @@ class ManageSettings extends Page
                         $this->principalTab(),
                         $this->admissionTab(),
                         $this->appearanceTab(),
+                        $this->maintenanceTab(),
                     ]),
             ]);
     }
@@ -211,6 +212,27 @@ class ManageSettings extends Page
                     ->helperText('Maks. 160 karakter. Jika kosong, memakai deskripsi singkat.'),
                 TextInput::make('google_analytics_id')->label('Google Analytics ID')->placeholder('G-XXXXXXXXXX')
                     ->regex('/^G-[A-Z0-9]+$/')->maxLength(20),
+            ]);
+    }
+
+    protected function maintenanceTab(): Tab
+    {
+        return Tab::make('Pemeliharaan')
+            ->icon(Heroicon::OutlinedWrenchScrewdriver)
+            ->schema([
+                Section::make('Mode Pemeliharaan')
+                    ->description('Saat aktif, pengunjung melihat halaman "sedang dalam perbaikan". Anda yang sudah login tetap bisa membuka situs dan panel admin.')
+                    ->schema([
+                        Toggle::make('maintenance_mode')
+                            ->label('Aktifkan mode pemeliharaan')
+                            ->live(),
+                        Textarea::make('maintenance_message')
+                            ->label('Pesan untuk pengunjung (opsional)')
+                            ->rows(3)
+                            ->maxLength(500)
+                            ->placeholder('Mis. Situs akan kembali normal pada pukul 20.00 WIB.')
+                            ->visible(fn ($get) => (bool) $get('maintenance_mode')),
+                    ]),
             ]);
     }
 

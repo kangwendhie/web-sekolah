@@ -3,6 +3,7 @@
 use App\Http\Controllers\AchievementController;
 use App\Http\Controllers\AlbumController;
 use App\Http\Controllers\AnnouncementController;
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\EventController;
@@ -15,6 +16,11 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TeacherController;
 use Illuminate\Support\Facades\Route;
+
+// Unduh berkas backup (hanya admin yang login; divalidasi di controller).
+Route::get('/admin/backup/{name}/unduh', [BackupController::class, 'download'])
+    ->middleware('auth')
+    ->name('backup.download');
 
 Route::get('/', HomeController::class)->name('home');
 

@@ -346,6 +346,17 @@ php artisan optimize && php artisan filament:optimize
 chown -R www:www . && php artisan up
 ```
 
+## Mode pemeliharaan & Backup dari panel
+
+Aplikasi menyediakan dua fitur bawaan di panel admin:
+
+- **Mode pemeliharaan** — buka **Sistem → Pengaturan Situs → tab Pemeliharaan**, aktifkan untuk menampilkan halaman "sedang dalam perbaikan" bagi pengunjung. Anda yang sudah login tetap bisa membuka situs dan panel admin, sehingga bisa mematikannya kembali.
+- **Backup** — buka **Sistem → Backup**, klik **Buat Backup Sekarang** untuk membuat satu berkas `.zip` berisi basis data + media (folder `storage/app/public`). Backup bisa diunduh dan dihapus dari halaman itu. Kode sumber tidak disertakan karena diambil dari Git.
+
+> Fitur Backup memakai `mysqldump`. Di aaPanel lokasinya otomatis terdeteksi di `/www/server/mysql/bin`. Jika backup gagal dengan pesan terkait `mysqldump`, isikan lokasinya di `.env`: `DB_DUMP_PATH=/www/server/mysql/bin`, lalu jalankan `php artisan optimize`.
+
+Unduh backup secara berkala dan simpan di luar server. Untuk otomatis, gunakan juga backup bawaan aaPanel di bawah ini.
+
 ## Backup otomatis
 
 Buka **Cron → Add Cron**, lalu buat dua tugas:
