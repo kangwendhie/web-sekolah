@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureSiteIsAvailable;
+use App\Http\Middleware\SecurityHeaders;
 use App\Support\Cloudflare;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -20,6 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
             at: Cloudflare::ipRanges(),
             headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO,
         );
+
+        // Header keamanan HTTP untuk semua respons.
+        $middleware->append(SecurityHeaders::class);
 
         // Mode pemeliharaan situs publik (diatur dari panel admin).
         $middleware->web(append: [EnsureSiteIsAvailable::class]);

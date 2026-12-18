@@ -65,11 +65,11 @@ class AnnouncementResource extends Resource
                             ->disk('public')
                             ->visibility('public')
                             ->directory('announcements')
-                            ->acceptedFileTypes(['application/pdf', 'image/*', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])
+                            ->acceptedFileTypes(Fields::DOCUMENT_TYPES)
                             ->maxSize(10240)
                             ->openable()
                             ->downloadable()
-                            ->helperText('PDF, gambar, Word, atau Excel. Maks 10 MB.'),
+                            ->helperText('PDF, Word, Excel, PowerPoint, ZIP, atau gambar. Maks 10 MB.'),
                     ]),
                 ])->columnSpan(['lg' => 1]),
             ]);

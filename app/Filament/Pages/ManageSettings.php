@@ -11,6 +11,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Support\Fields;
 use App\Models\Setting;
 use App\Support\Theme;
 use BackedEnum;
@@ -101,9 +102,10 @@ class ManageSettings extends Page
                     TextInput::make('founded_year')->label('Tahun berdiri')->numeric()->minValue(1800)->maxValue((int) date('Y')),
                 ]),
                 Grid::make(2)->schema([
-                    FileUpload::make('logo')->label('Logo')->image()->disk('public')->visibility('public')->directory('settings')
+                    FileUpload::make('logo')->label('Logo')->image()->acceptedFileTypes(Fields::IMAGE_TYPES)->disk('public')->visibility('public')->directory('settings')
                         ->maxSize(2048)->helperText('PNG transparan, rasio persegi disarankan.'),
-                    FileUpload::make('favicon')->label('Favicon')->image()->disk('public')->visibility('public')->directory('settings')
+                    FileUpload::make('favicon')->label('Favicon')->image()
+                        ->acceptedFileTypes([...Fields::IMAGE_TYPES, 'image/x-icon', 'image/vnd.microsoft.icon'])->disk('public')->visibility('public')->directory('settings')
                         ->maxSize(512)->helperText('Ikon tab browser, 64×64 px.'),
                 ]),
                 Textarea::make('footer_about')->label('Deskripsi singkat (footer & SEO)')->rows(3)->maxLength(300),
@@ -149,7 +151,7 @@ class ManageSettings extends Page
                     ->schema([
                         TextInput::make('hero_title')->label('Judul besar')->maxLength(120),
                         TextInput::make('hero_subtitle')->label('Subjudul')->maxLength(255),
-                        FileUpload::make('hero_image')->label('Gambar latar')->image()->disk('public')->visibility('public')
+                        FileUpload::make('hero_image')->label('Gambar latar')->image()->acceptedFileTypes(Fields::IMAGE_TYPES)->disk('public')->visibility('public')
                             ->directory('settings')->maxSize(4096)->columnSpanFull(),
                     ]),
                 Section::make('Profil Singkat')->schema([
@@ -175,7 +177,7 @@ class ManageSettings extends Page
             ->icon(Heroicon::OutlinedUser)
             ->schema([
                 Grid::make(3)->schema([
-                    FileUpload::make('principal_photo')->label('Foto')->image()->avatar()->imageEditor()
+                    FileUpload::make('principal_photo')->label('Foto')->image()->acceptedFileTypes(Fields::IMAGE_TYPES)->avatar()->imageEditor()
                         ->disk('public')->visibility('public')->directory('settings')->maxSize(2048),
                     Grid::make(1)->columnSpan(2)->schema([
                         TextInput::make('principal_name')->label('Nama & gelar')->maxLength(120),

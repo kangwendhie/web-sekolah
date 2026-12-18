@@ -1,0 +1,17 @@
+# Web Sekolah — proteksi folder unggahan (diakses lewat /storage).
+# Jangan dihapus: mencegah berkas yang diunggah dijalankan sebagai skrip.
+
+# 1) Tolak akses ke skrip server dan berkas tersembunyi.
+<FilesMatch "(?i)(\.(php[0-9]?|phtml|phar|pht|phps|cgi|pl|py|sh|bash|asp|aspx|jsp|htaccess|htpasswd|ini)$|^\.)">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    # 2) Browser tidak boleh menebak jenis berkas.
+    Header always set X-Content-Type-Options "nosniff"
+
+    # 3) SVG/HTML/XML yang dibuka langsung tidak boleh menjalankan skrip (XSS).
+    <FilesMatch "(?i)\.(svgz?|html?|xhtml|xml|xsl)$">
+        Header always set Content-Security-Policy "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox"
+    </FilesMatch>
+</IfModule>

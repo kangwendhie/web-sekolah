@@ -37,8 +37,8 @@ class EnsureSiteIsAvailable
             return $next($request);
         }
 
-        // Admin/editor yang sudah login bisa melihat pratinjau situs.
-        if ($request->user()) {
+        // Admin/editor aktif yang sudah login bisa melihat pratinjau situs.
+        if ($request->user()?->is_active) {
             return $next($request);
         }
 

@@ -41,6 +41,9 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer('components.layouts.app', SiteComposer::class);
 
+        // Pencarian memindai banyak tabel; batasi agar tidak dipakai membebani server.
+        RateLimiter::for('search', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
+
         RateLimiter::for('contact', fn (Request $request) => [
             Limit::perMinute(3)->by($request->ip()),
             Limit::perDay(20)->by($request->ip()),

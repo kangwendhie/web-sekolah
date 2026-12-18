@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Downloads;
 
 use App\Filament\Resources\Downloads\Pages\ManageDownloads;
+use App\Filament\Support\Fields;
 use App\Models\Download;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -52,10 +53,11 @@ class DownloadResource extends Resource
                 ->visibility('public')
                 ->directory('downloads')
                 ->storeFileNamesIn('file_name')
+                ->acceptedFileTypes(Fields::DOCUMENT_TYPES)
                 ->maxSize(20480)
                 ->openable()
                 ->downloadable()
-                ->helperText('Maksimal 20 MB.'),
+                ->helperText('PDF, Word, Excel, PowerPoint, ZIP/RAR, teks, atau gambar. Maksimal 20 MB.'),
             Toggle::make('is_published')->label('Tampilkan di situs')->default(true),
         ]);
     }

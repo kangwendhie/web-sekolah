@@ -51,5 +51,5 @@ Route::get('/unduhan/{download}', [DownloadController::class, 'download'])->name
 // Kontak & lainnya
 Route::get('/kontak', [ContactController::class, 'show'])->name('contact');
 Route::post('/kontak', [ContactController::class, 'store'])->middleware('throttle:contact')->name('contact.store');
-Route::get('/cari', SearchController::class)->name('search');
+Route::get('/cari', SearchController::class)->middleware('throttle:search')->name('search');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');

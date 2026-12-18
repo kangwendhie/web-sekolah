@@ -47,9 +47,10 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
         return media_url($this->avatar);
     }
 
+    /** Administrator dengan akun aktif (akun nonaktif kehilangan hak admin). */
     public function isAdmin(): bool
     {
-        return $this->role === UserRole::Admin;
+        return $this->is_active && $this->role === UserRole::Admin;
     }
 
     public function posts(): HasMany

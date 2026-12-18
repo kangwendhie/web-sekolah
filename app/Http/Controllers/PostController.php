@@ -37,7 +37,7 @@ class PostController extends Controller
 
     protected function listing(Request $request, ?Category $category = null): View
     {
-        $search = trim((string) $request->query('q'));
+        $search = trim(mb_substr((string) $request->query('q'), 0, 100));
 
         $posts = Post::query()->published()->with('category')
             ->when($category, fn ($q) => $q->whereBelongsTo($category))

@@ -357,6 +357,28 @@ Aplikasi menyediakan dua fitur bawaan di panel admin:
 
 Unduh backup secara berkala dan simpan di luar server. Untuk otomatis, gunakan juga backup bawaan aaPanel di bawah ini.
 
+## Keamanan
+
+Proteksi yang sudah terpasang di aplikasi:
+
+- **Header keamanan** di semua halaman: anti-clickjacking, anti MIME-sniffing, HSTS (bila HTTPS), dan pembatasan fitur browser.
+- **Daftar putih unggahan**: gambar hanya JPG/PNG/WebP/GIF; lampiran & unduhan hanya dokumen (PDF, Office, ZIP/RAR, teks) dan gambar. Berkas `.php`, `.html`, `.svg`, dll. ditolak.
+- **`storage/app/public/.htaccess`** (Apache): skrip di folder unggahan tidak pernah dijalankan, dan SVG/HTML tidak bisa menjalankan JavaScript. **Jangan hapus berkas ini.**
+- Batas percobaan: login admin 5×/menit, form kontak 3×/menit, pencarian 30×/menit per IP (IP asli lewat Cloudflare).
+- Cookie sesi hanya lewat HTTPS bila `APP_URL` memakai `https://`. Akun yang dinonaktifkan kehilangan seluruh hak akses.
+
+Yang perlu Anda jaga di server:
+
+- `APP_DEBUG=false` dan `APP_ENV=production` di `.env`.
+- **Running directory** situs harus `/public` (langkah 9), agar `.env` dan kode tidak bisa diunduh.
+- Periksa berkas mencurigakan yang mungkin sudah terlanjur diunggah sebelum proteksi ini ada (hasil harus kosong):
+
+  ```bash
+  find /www/wwwroot/sekolah.com/storage/app/public -type f \( -iname "*.php*" -o -iname "*.phtml" -o -iname "*.phar" -o -iname "*.htm*" -o -iname "*.svg" \)
+  ```
+
+- Gunakan kata sandi admin yang kuat dan unik, dan jalankan `composer audit` sesekali untuk mengecek celah pada paket.
+
 ## Backup otomatis
 
 Buka **Cron → Add Cron**, lalu buat dua tugas:

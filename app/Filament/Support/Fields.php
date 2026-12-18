@@ -15,6 +15,36 @@ use Illuminate\Support\Str;
 class Fields
 {
     /**
+     * Jenis gambar yang boleh diunggah. SVG sengaja tidak diizinkan karena
+     * dapat berisi skrip (XSS) saat dibuka langsung di browser.
+     */
+    public const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+
+    /**
+     * Jenis dokumen yang boleh diunggah sebagai lampiran/unduhan. Daftar putih
+     * ini mencegah berkas berbahaya (mis. .php, .html, .svg) masuk ke folder publik.
+     */
+    public const DOCUMENT_TYPES = [
+        'application/pdf',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/vnd.ms-excel',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'application/vnd.ms-powerpoint',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        'application/vnd.oasis.opendocument.text',
+        'application/vnd.oasis.opendocument.spreadsheet',
+        'application/vnd.oasis.opendocument.presentation',
+        'application/zip',
+        'application/x-zip-compressed',
+        'application/vnd.rar',
+        'application/x-rar-compressed',
+        'text/plain',
+        'text/csv',
+        ...self::IMAGE_TYPES,
+    ];
+
+    /**
      * Pasangan judul + slug: slug terisi otomatis saat judul diketik
      * (selama slug belum diubah manual).
      *
@@ -47,12 +77,13 @@ class Fields
         return FileUpload::make($name)
             ->label($label)
             ->image()
+            ->acceptedFileTypes(self::IMAGE_TYPES)
             ->imageEditor()
             ->disk('public')
             ->visibility('public')
             ->directory($directory)
             ->maxSize(4096)
-            ->helperText('Format JPG/PNG/WebP, maksimal 4 MB.');
+            ->helperText('Format JPG/PNG/WebP/GIF, maksimal 4 MB.');
     }
 
     public static function richEditor(string $name = 'body', string $label = 'Isi'): RichEditor

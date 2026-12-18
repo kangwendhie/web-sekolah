@@ -59,6 +59,7 @@ class AlbumResource extends Resource
                             FileUpload::make('photos')
                                 ->hiddenLabel()
                                 ->image()
+                                ->acceptedFileTypes(Fields::IMAGE_TYPES)
                                 ->multiple()
                                 ->reorderable()
                                 ->appendFiles()
