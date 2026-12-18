@@ -54,6 +54,16 @@
 <body class="flex min-h-screen flex-col">
     <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:shadow">Lewati ke konten</a>
 
+    @if (setting('maintenance_mode') && auth()->check())
+        {{-- Hanya terlihat oleh admin/editor yang login; pengunjung melihat halaman pemeliharaan. --}}
+        <div role="status" data-maintenance-notice
+             style="background:#f59e0b;color:#1c1917;font-size:14px;line-height:1.4;padding:8px 16px;text-align:center">
+            <strong>Mode pemeliharaan AKTIF.</strong>
+            Pengunjung sedang melihat halaman "Situs sedang dalam perbaikan". Anda tetap melihat situs karena sedang login sebagai admin.
+            <a href="{{ route('filament.admin.pages.pengaturan') }}" style="text-decoration:underline;font-weight:600">Matikan di Pengaturan</a>
+        </div>
+    @endif
+
     @include('partials.header')
 
     <main id="konten" class="flex-1">

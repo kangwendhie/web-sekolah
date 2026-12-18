@@ -41,7 +41,9 @@ class MaintenanceTest extends TestCase
         $this->enableMaintenance();
         $admin = User::query()->where('role', UserRole::Admin)->firstOrFail();
 
-        $this->actingAs($admin)->get('/')->assertOk();
+        $this->actingAs($admin)->get('/')
+            ->assertOk()
+            ->assertSee('Mode pemeliharaan AKTIF', false);
     }
 
     public function test_admin_login_page_is_reachable_during_maintenance(): void
@@ -53,6 +55,9 @@ class MaintenanceTest extends TestCase
 
     public function test_site_is_normal_when_maintenance_off(): void
     {
-        $this->get('/')->assertOk();
+        $this->get('/')->assertOk()->assertDontSee('data-maintenance-notice', false);
+
+        $admin = User::query()->where('role', UserRole::Admin)->firstOrFail();
+        $this->actingAs($admin)->get('/')->assertOk()->assertDontSee('data-maintenance-notice', false);
     }
 }
