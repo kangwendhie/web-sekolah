@@ -2,6 +2,7 @@
     $schoolName = setting('school_name', config('app.name'));
     $logo = media_url(setting('logo'));
     $message = $message ?? null;
+    $endsAt = $endsAt ?? null;
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -33,6 +34,8 @@
             background: rgba(148,163,184,.08); border: 1px solid rgba(148,163,184,.15);
             color: #cbd5e1; white-space: pre-line; text-align: left; font-size: .95rem;
         }
+        .eta{ margin-top: 16px; color: #cbd5e1; }
+        .eta strong{ color: #fff; }
         .name{ margin-top: 28px; font-weight: 700; color: #cbd5e1; }
         .foot{ margin-top: 8px; font-size: .8rem; color: #64748b; }
     </style>
@@ -51,6 +54,10 @@
 
         <h1>Situs sedang dalam perbaikan</h1>
         <p>Mohon maaf atas ketidaknyamanannya. Kami sedang melakukan pemeliharaan dan akan segera kembali. Silakan kunjungi lagi beberapa saat lagi.</p>
+
+        @if ($endsAt)
+            <p class="eta">Perkiraan kembali normal: <strong>{{ $endsAt->translatedFormat('l, j F Y \\p\\u\\k\\u\\l H.i') }} {{ $endsAt->format('T') }}</strong></p>
+        @endif
 
         @if (filled($message))
             <div class="msg">{{ $message }}</div>

@@ -8,7 +8,7 @@ CMS website sekolah: **Laravel 13 + Filament 5** (panel admin di `/admin`) dan s
 - `app/Http/Controllers/*` + `resources/views/**` — situs publik. Layout: `resources/views/components/layouts/app.blade.php` (data menu dari `App\View\Composers\SiteComposer`).
 - `app/helpers.php` — `setting()`, `media_url()`, `rich_content()` (render + sanitasi HTML editor), `safe_url()`, `avatar_placeholder()`, `whatsapp_url()`.
 - Warna tema: `App\Support\Theme` ↔ blok `[data-theme=...]` di `resources/css/app.css` (kelas `primary-*`).
-- Mode pemeliharaan: setting `maintenance_mode`/`maintenance_message` → `App\Http\Middleware\EnsureSiteIsAvailable` (di-append ke grup `web` pada `bootstrap/app.php`) → view `errors/maintenance.blade.php`. Admin login & `/admin` tetap bisa diakses.
+- Mode pemeliharaan: setting `maintenance_mode`/`maintenance_message`/`maintenance_starts_at`/`maintenance_ends_at`, logika jadwal di `App\Support\Maintenance` (mematikan sendiri setelah jadwal selesai) → `App\Http\Middleware\EnsureSiteIsAvailable` (di-append ke grup `web` pada `bootstrap/app.php`) → view `errors/maintenance.blade.php`. Admin login, `/admin` dan endpoint Livewire (`/livewire-{hash}/update`, Livewire 4 — bukan `/livewire/*`) wajib dikecualikan.
 - Backup: `App\Support\SiteBackup` (DB dump + `storage/app/public` → zip di `storage/app/backups`), halaman `app/Filament/Pages/Backup.php`, unduh via `BackupController` (rute `backup.download`, admin-only).
 
 ## Aturan

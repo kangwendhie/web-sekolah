@@ -350,7 +350,7 @@ chown -R www:www . && php artisan up
 
 Aplikasi menyediakan dua fitur bawaan di panel admin:
 
-- **Mode pemeliharaan** — buka **Sistem → Pengaturan Situs → tab Pemeliharaan**, aktifkan untuk menampilkan halaman "sedang dalam perbaikan" bagi pengunjung. Anda yang sudah login tetap bisa membuka situs dan panel admin, sehingga bisa mematikannya kembali.
+- **Mode pemeliharaan** — buka **Sistem → Pengaturan Situs → tab Pemeliharaan**, aktifkan untuk menampilkan halaman "sedang dalam perbaikan" bagi pengunjung. Halaman login (`/admin/login`) dan panel admin tetap bisa dibuka, dan Anda yang sudah login tetap bisa melihat situs (dengan bilah oranye penanda). Isi **Mulai**/**Selesai** untuk menjadwalkan: situs otomatis kembali normal setelah waktu selesai lewat, tanpa perlu cron.
 - **Backup** — buka **Sistem → Backup**, klik **Buat Backup Sekarang** untuk membuat satu berkas `.zip` berisi basis data + media (folder `storage/app/public`). Backup bisa diunduh dan dihapus dari halaman itu. Kode sumber tidak disertakan karena diambil dari Git.
 
 > Fitur Backup memakai `mysqldump`. Di aaPanel lokasinya otomatis terdeteksi di `/www/server/mysql/bin`. Jika backup gagal dengan pesan terkait `mysqldump`, isikan lokasinya di `.env`: `DB_DUMP_PATH=/www/server/mysql/bin`, lalu jalankan `php artisan optimize`.

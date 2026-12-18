@@ -23,7 +23,7 @@ CMS (Content Management System) untuk website sekolah, dibangun dengan **Laravel
 - Kelola berita (dengan editor teks kaya dan unggah gambar), kategori, pengumuman, agenda, halaman, guru & staf, prestasi, ekstrakurikuler, fasilitas, testimoni, galeri, unduhan, dan slider.
 - **Kotak masuk** pesan kontak, dengan penanda belum/sudah dibaca dan tombol balas lewat email.
 - **Pengaturan situs**: identitas sekolah, logo, kontak, media sosial, kepala sekolah, beranda, SPMB, warna tema, dan SEO.
-- **Mode pemeliharaan**: aktifkan dari pengaturan untuk menampilkan halaman "sedang dalam perbaikan" bagi pengunjung; admin tetap bisa membuka situs dan panel.
+- **Mode pemeliharaan**: aktifkan dari pengaturan untuk menampilkan halaman "sedang dalam perbaikan" bagi pengunjung, bisa dijadwalkan (mulai & selesai, otomatis kembali normal); halaman login dan panel admin tetap bisa diakses.
 - **Backup**: buat, unduh, dan hapus cadangan berisi basis data + media langsung dari panel (menu Sistem → Backup).
 - **Peran pengguna**:
   - *Administrator*: dapat mengakses semua menu.

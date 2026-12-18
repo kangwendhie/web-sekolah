@@ -11,6 +11,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Maintenance;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -18,6 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Menampilkan halaman pemeliharaan untuk pengunjung saat mode maintenance aktif.
  *
+ * Mengikuti jadwal mulai/selesai (lihat App\Support\Maintenance).
  * Panel admin (/admin) dan pengguna yang sudah login tetap bisa mengakses situs,
  * sehingga admin dapat mematikan mode ini kembali dan melihat pratinjau situs.
  */
@@ -25,12 +27,13 @@ class EnsureSiteIsAvailable
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (! setting('maintenance_mode')) {
+        if (! Maintenance::isActive()) {
             return $next($request);
         }
 
-        // Panel admin dan proses login harus selalu dapat diakses.
-        if ($request->is('admin', 'admin/*', 'livewire/*')) {
+        // Panel admin dan proses login harus selalu dapat diakses. Livewire 4
+        // mengirim form (termasuk login) ke /livewire-{hash}/update.
+        if ($request->is('admin', 'admin/*', 'livewire*') || $request->routeIs('filament.*')) {
             return $next($request);
         }
 
@@ -39,8 +42,15 @@ class EnsureSiteIsAvailable
             return $next($request);
         }
 
+        $endsAt = Maintenance::endsAt();
+        $retryAfter = $endsAt ? max(60, (int) now()->diffInSeconds($endsAt)) : 3600;
+
         return response()->view('errors.maintenance', [
             'message' => setting('maintenance_message'),
-        ], 503, ['Retry-After' => '3600']);
+            'endsAt' => $endsAt,
+        ], 503, [
+            'Retry-After' => (string) $retryAfter,
+            'Cache-Control' => 'no-store, private',
+        ]);
     }
 }

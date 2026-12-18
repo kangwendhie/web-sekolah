@@ -16,6 +16,7 @@ use App\Support\Theme;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -221,16 +222,34 @@ class ManageSettings extends Page
             ->icon(Heroicon::OutlinedWrenchScrewdriver)
             ->schema([
                 Section::make('Mode Pemeliharaan')
-                    ->description('Saat aktif, pengunjung melihat halaman "sedang dalam perbaikan". Anda yang sudah login tetap bisa membuka situs dan panel admin.')
+                    ->description('Saat aktif, pengunjung melihat halaman "sedang dalam perbaikan". Halaman login dan panel admin tetap bisa dibuka, dan Anda yang sudah login tetap bisa melihat situs.')
                     ->schema([
                         Toggle::make('maintenance_mode')
                             ->label('Aktifkan mode pemeliharaan')
+                            ->helperText('Bila jadwal diisi, pemeliharaan hanya berlaku di antara waktu mulai dan selesai. Setelah waktu selesai lewat, situs otomatis kembali normal.')
                             ->live(),
+                        Grid::make(2)
+                            ->visible(fn ($get) => (bool) $get('maintenance_mode'))
+                            ->schema([
+                                DateTimePicker::make('maintenance_starts_at')
+                                    ->label('Mulai (opsional)')
+                                    ->seconds(false)
+                                    ->helperText('Kosongkan untuk mulai sekarang juga.'),
+                                DateTimePicker::make('maintenance_ends_at')
+                                    ->label('Selesai (opsional)')
+                                    ->seconds(false)
+                                    ->after(fn ($get) => filled($get('maintenance_starts_at')) ? 'maintenance_starts_at' : 'now')
+                                    ->rule('after:now')
+                                    ->validationMessages([
+                                        'after' => 'Waktu selesai harus setelah waktu mulai dan belum lewat.',
+                                    ])
+                                    ->helperText('Kosongkan bila ingin mematikan sendiri secara manual.'),
+                            ]),
                         Textarea::make('maintenance_message')
                             ->label('Pesan untuk pengunjung (opsional)')
                             ->rows(3)
                             ->maxLength(500)
-                            ->placeholder('Mis. Situs akan kembali normal pada pukul 20.00 WIB.')
+                            ->placeholder('Mis. Kami sedang memperbarui data PPDB.')
                             ->visible(fn ($get) => (bool) $get('maintenance_mode')),
                     ]),
             ]);
@@ -256,6 +275,12 @@ class ManageSettings extends Page
 
         if (filled($data['map_embed'] ?? null) && preg_match('/src="([^"]+)"/', $data['map_embed'], $m)) {
             $data['map_embed'] = html_entity_decode($m[1]);
+        }
+
+        // Mematikan mode pemeliharaan juga menghapus jadwalnya.
+        if (empty($data['maintenance_mode'])) {
+            $data['maintenance_starts_at'] = null;
+            $data['maintenance_ends_at'] = null;
         }
 
         Setting::setMany($data);
